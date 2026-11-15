@@ -54,7 +54,6 @@ module rv32i_top #(
 
     // ---------------- Control ----------------
     logic       reg_write;
-    logic       mem_read;
     logic       mem_write;
     logic [1:0] wb_sel;
     logic       alu_b_sel;
@@ -67,7 +66,6 @@ module rv32i_top #(
     control ctrl (
         .opcode      (opcode),
         .reg_write   (reg_write),
-        .mem_read    (mem_read),
         .mem_write   (mem_write),
         .wb_sel      (wb_sel),
         .alu_b_sel     (alu_b_sel),

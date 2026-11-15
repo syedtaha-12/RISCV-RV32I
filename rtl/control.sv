@@ -9,7 +9,6 @@ module control (
     input  logic [6:0] opcode,
 
     output logic       reg_write,   // 1 = write result into rd
-    output logic       mem_read,    // 1 = this is a load
     output logic       mem_write,   // 1 = this is a store
     output logic [1:0] wb_sel,      // 00 = ALU result, 01 = mem data, 10 = PC+4
     output logic       alu_b_sel,     // 1 = ALU input B is the immediate, 0 = it's rs2
@@ -41,7 +40,6 @@ module control (
     always_comb begin
         // Safe defaults so we never leave a signal unassigned
         reg_write  = 1'b0;
-        mem_read   = 1'b0;
         mem_write  = 1'b0;
         wb_sel     = 2'b00;
         alu_b_sel    = 1'b0;
@@ -72,7 +70,6 @@ module control (
                 reg_write = 1'b1;
                 alu_b_sel   = 1'b1; // address = rs1 + imm
                 alu_a_sel = 2'b00; // ALU input A = rs1
-                mem_read  = 1'b1;
                 wb_sel    = 2'b01; // writeback from data_mem
                 alu_operation    = 3'b000; // ALU just adds for the address
             end
@@ -129,7 +126,6 @@ module control (
             default: begin
                 // Unrecognized opcode - keep everything at safe defaults
                 reg_write = 1'b0;
-                mem_read  = 1'b0;
                 mem_write = 1'b0;
                 wb_sel    = 2'b00;
                 alu_b_sel   = 1'b0;
