@@ -50,6 +50,8 @@ rv32i/
 
 Every module has its own self-checking testbench, simulated in Questa. Testing goes beyond the obvious cases; for example, edge cases around uninitialized registers, sign-extension boundaries, and persistence of memory state after writes have all caught real bugs during development, not just confirmed the happy path.
 
+**Example — signed vs. unsigned branches.** In `branch_comparator.sv`, BLT and BGE were first written with a plain `<` / `>=`. Because the ports are `logic [31:0]` (unsigned by default), that did an unsigned compare, so the "BLT signed edge" test (`rs1 = 0xFFFFFFFF` (-1), `rs2 = 1`) failed with `branch_taken = 0` instead of 1, while all the positive-value tests passed. The fix was to cast both operands with `$signed()` for BLT and BGE and keep BLTU and BGEU unsigned. The testbench now checks the same operands for both readings ("BLT signed edge" expects taken, "BLTU unsigned edge" expects not taken, "BGEU taken" expects taken), so the bug can't come back silently. This was caught before the module's first commit.
+
 **Coverage and assertions are being trialed, not yet standard practice across the project.** So far only `branch_comparator.sv`'s testbench has attempted either:
 - **Functional coverage** — a covergroup (`cp_funct3` × `cp_taken` cross) meant to confirm all six branch types are exercised in both taken and not-taken form, not just tested once. Currently **non-functional**, not just unused — see tooling limitation below.
 - **An SVA immediate assertion** — `assert (!$isunknown(branch_taken))`, checking the DUT never outputs an unknown value. This one **is active and passing** on every check.
