@@ -44,13 +44,13 @@ module alu_control_tb;
 
         // ---- Fixed categories (funct3/funct7 don't matter) ----
         alu_op = 3'b000; funct3 = 3'b000; funct7 = 7'b0000000;
-        check("ADD category (load/store/JALR/AUIPC)", ALU_ADD);
+        check("ADD category (load/store/JALR/AUIPC/LUI)", ALU_ADD);
 
         alu_op = 3'b001; funct3 = 3'b000; funct7 = 7'b0000000;
         check("unused category (falls to default ADD)", ALU_ADD);
 
         alu_op = 3'b100; funct3 = 3'b000; funct7 = 7'b0000000;
-        check("LUI pass-through (uses ADD)", ALU_ADD);
+        check("unused category 100 (falls to default ADD)", ALU_ADD);
 
         // ---- R-type (alu_op = 010) ----
         alu_op = 3'b010;

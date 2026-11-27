@@ -20,12 +20,10 @@ module control (
 );
 
     // alu_operation meaning (kept intentionally short/simple):
-    //   000 -> ALU just needs to ADD (loads, stores, JALR, AUIPC);
-    //          also used for branches, where the ALU result is unused -
-    //          the branch_comparator module makes the actual decision
+    //   000 -> ALU just needs to ADD (loads, stores, JALR, AUIPC, and LUI,
+    //          where input A is forced to 0 so the result is just the immediate)
     //   010 -> R-type: exact op decided by funct3/funct7 in alu_control
     //   011 -> I-type ALU-immediate: exact op decided by funct3/funct7 in alu_control
-    //   100 -> LUI: ALU just passes input B straight through, no math
 
     // wb_sel meaning:
     //   00 -> writeback comes from the ALU result
@@ -83,10 +81,8 @@ module control (
             end
 
             7'b1100011: begin // BRANCH (BEQ/BNE/BLT/...)
-                alu_b_sel   = 1'b0;  // compare rs1 vs rs2
-                alu_a_sel = 2'b00; // ALU input A = rs1
                 branch_inst_bool   = 1'b1;
-                alu_operation    = 3'b000; // ALU result unused - branch_comparator decides
+                // ALU unused - branch_comparator reads rs1/rs2 directly and decides
                 // reg_write stays 0 - branches don't write a register
             end
 
@@ -111,8 +107,8 @@ module control (
                 reg_write = 1'b1;
                 alu_b_sel   = 1'b1; // ALU input B = immediate
                 alu_a_sel = 2'b10; // ALU input A = constant 0
-                wb_sel    = 2'b00; // writeback from ALU (pass-through result)
-                alu_operation    = 3'b100; // tells alu_control: just pass B through
+                wb_sel    = 2'b00; // writeback from ALU (0 + imm)
+                alu_operation    = 3'b000; // ADD - with A forced to 0, result = imm
             end
 
             7'b0010111: begin // AUIPC

@@ -132,14 +132,12 @@ module rv32i_top #(
 
     // ---------------- ALU ----------------
     logic [31:0] alu_result;
-    logic        alu_zero;
 
     alu alu_unit (
         .a       (alu_in_a),
         .b       (alu_in_b),
         .alu_op  (alu_op),
-        .alu_out (alu_result),
-        .zero    (alu_zero)
+        .alu_out (alu_result)
     );
 
     // ---------------- Branch condition ----------------

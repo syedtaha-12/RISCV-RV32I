@@ -90,9 +90,9 @@ module control_tb;
         opcode = 7'b1100111;
         check("JALR", 1'b1, 1'b0, 2'b10, 1'b1, 2'b00, 1'b0, 1'b0, 1'b1, 3'b000);
 
-        // LUI
+        // LUI (ADD with input A forced to 0)
         opcode = 7'b0110111;
-        check("LUI", 1'b1, 1'b0, 2'b00, 1'b1, 2'b10, 1'b0, 1'b0, 1'b0, 3'b100);
+        check("LUI", 1'b1, 1'b0, 2'b00, 1'b1, 2'b10, 1'b0, 1'b0, 1'b0, 3'b000);
 
         // AUIPC
         opcode = 7'b0010111;

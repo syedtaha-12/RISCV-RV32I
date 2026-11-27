@@ -24,8 +24,7 @@ module alu_control (
     always_comb begin
         case (alu_operation)
 
-            3'b000: alu_op = ALU_ADD; // loads, stores, JALR, AUIPC, branches (result unused)
-            3'b100: alu_op = ALU_ADD; // LUI (input A forced to 0 in datapath)
+            3'b000: alu_op = ALU_ADD; // loads, stores, JALR, AUIPC, LUI (A forced to 0)
 
             3'b010: begin // R-type - funct3 (+funct7 bit 5 for ADD/SUB, SRL/SRA)
                 case (funct3)
