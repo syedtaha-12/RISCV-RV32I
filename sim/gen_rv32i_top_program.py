@@ -350,14 +350,16 @@ def rd_mem(addr, size):
     if size == 2:
         return mem[addr] | (mem[addr+1]<<8) | (mem[addr+2]<<16) | (mem[addr+3]<<24)
 
+# Every byte address any store has written. data_mem has no reset, so only
+# these bytes have a defined value at the end - all others read back as X.
+written_bytes = set()
+
 def wr_mem(addr, size, val):
     val = u32(val)
-    mem[addr] = val & 0xFF
-    if size >= 1:
-        mem[addr+1] = (val >> 8) & 0xFF
-    if size >= 2:
-        mem[addr+2] = (val >> 16) & 0xFF
-        mem[addr+3] = (val >> 24) & 0xFF
+    nbytes = {0: 1, 1: 2, 2: 4}[size]
+    for i in range(nbytes):
+        mem[addr + i] = (val >> (8 * i)) & 0xFF
+        written_bytes.add(addr + i)
 
 trace = []
 while steps < MAX_STEPS:
@@ -461,9 +463,9 @@ for i in range(32):
     print(f"; x{i:<2d} = 0x{regs[i]:08X}")
 
 print(";")
-print("; ---- relevant data memory (base=64) ----")
-for off in [0,4,8,12]:
-    print(f"; mem[64+{off:2d}] word = 0x{rd_mem(64+off,2):08X}")
+print("; ---- data memory bytes written by stores (final values) ----")
+for a in sorted(written_bytes):
+    print(f"; mem[{a:3d}] = 0x{mem[a]:02X}")
 
 print(";")
 print("; ---- labels (addresses) ----")
@@ -491,5 +493,15 @@ with open("sim/trace_arrays.svh", "w") as f:
     f.write("initial begin\n")
     for i in range(32):
         f.write(f"    exp_final_regs[{i}] = 32'h{regs[i]:08X};\n")
+    f.write("end\n\n")
+
+    # Final data memory: one entry per byte any store wrote, in address order.
+    mem_addrs = sorted(written_bytes)
+    f.write(f"localparam int N_MEM_BYTES = {len(mem_addrs)};\n\n")
+    f.write("int unsigned exp_mem_addr[0:N_MEM_BYTES-1];\n")
+    f.write("logic [7:0]  exp_mem_byte[0:N_MEM_BYTES-1];\n")
+    f.write("initial begin\n")
+    for i, a in enumerate(mem_addrs):
+        f.write(f"    exp_mem_addr[{i}] = {a:3d}; exp_mem_byte[{i}] = 8'h{mem[a]:02X};\n")
     f.write("end\n")
 print("wrote sim/trace_arrays.svh")
