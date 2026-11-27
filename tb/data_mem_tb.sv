@@ -95,6 +95,44 @@ module data_mem_tb;
         else
             $display("FAIL: got %h, expected original value CAFEF00D to persist", read_data);
 
+        // ---------- Test 5: a BYTE store must not touch neighboring bytes ----------
+        // Fill a word first, overwrite only its lowest byte, then read the whole
+        // word back - the upper 3 bytes must be unchanged.
+        addr       = 32'd40;
+        size       = 2'b10;
+        write_data = 32'h11223344;
+        we         = 1;
+        @(posedge clk);
+        size       = 2'b00;         // byte store
+        write_data = 32'hAABBCCDD;  // only DD should be written
+        @(posedge clk);
+        we   = 0;
+        size = 2'b10;               // read back the full word
+        #1;
+
+        if (read_data === 32'h112233DD)
+            $display("PASS: byte store at addr=40 left neighboring bytes intact -> %h", read_data);
+        else
+            $display("FAIL: byte store at addr=40 -> got %h, expected 112233DD", read_data);
+
+        // ---------- Test 6: a HALFWORD store must not touch the upper 2 bytes ----------
+        addr       = 32'd48;
+        size       = 2'b10;
+        write_data = 32'h11223344;
+        we         = 1;
+        @(posedge clk);
+        size       = 2'b01;         // halfword store
+        write_data = 32'hAABBCCDD;  // only CCDD should be written
+        @(posedge clk);
+        we   = 0;
+        size = 2'b10;
+        #1;
+
+        if (read_data === 32'h1122CCDD)
+            $display("PASS: halfword store at addr=48 left upper bytes intact -> %h", read_data);
+        else
+            $display("FAIL: halfword store at addr=48 -> got %h, expected 1122CCDD", read_data);
+
         $finish;
     end
 

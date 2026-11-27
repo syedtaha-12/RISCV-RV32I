@@ -97,6 +97,76 @@ JALR x15, x14, 0
 ADDI x16, x0, 999
 jalr_target:
 ADDI x16, x0, 111
+# ---- extra coverage, added after mutation testing showed these gaps ----
+# operands where XOR/OR, SRL/SRA and signed/unsigned compares disagree
+XOR  x4, x1, x3
+XORI x5, x1, 7
+SRL  x6, x3, x1
+SRLI x7, x3, 4
+ADDI x8, x0, 33
+SLL  x9, x1, x8
+SRA  x10, x3, x8
+SLT  x11, x3, x1
+SLTI x12, x3, 0
+# each branch type in the direction not covered above, plus signed/unsigned edges
+BEQ  x2, x1, beq2_t
+ADDI x28, x0, 1
+beq2_t:
+BNE  x1, x2, bne2_t
+ADDI x28, x0, 2
+bne2_t:
+BLT  x3, x1, blt2_t
+ADDI x28, x0, 3
+blt2_t:
+BLT  x2, x1, blt3_t
+ADDI x28, x0, 4
+blt3_t:
+BGE  x1, x3, bge2_t
+ADDI x28, x0, 5
+bge2_t:
+BGE  x3, x1, bge3_t
+ADDI x28, x0, 6
+bge3_t:
+BLTU x1, x3, bltu2_t
+ADDI x28, x0, 7
+bltu2_t:
+BGEU x1, x3, bgeu2_t
+ADDI x28, x0, 8
+bgeu2_t:
+# backward branch (negative B-type offset): count x14 down from 3 to 0
+ADDI x14, x0, 3
+loop:
+ADDI x14, x14, -1
+BNE  x14, x0, loop
+# backward JAL (negative J-type offset)
+JAL  x0, jfwd
+jback:
+ADDI x15, x0, 85
+JAL  x0, jdone
+jfwd:
+JAL  x16, jback
+jdone:
+# store widths, load sign-extension, negative S/I offsets
+# x18 = 0x89ABCDEF: every byte nonzero, so an over-wide store is visible
+ADDI x17, x25, 32
+LUI  x18, 0x89ABD
+ADDI x18, x18, -529
+SW   x0, 0(x17)
+SW   x0, 4(x17)
+SB   x18, 0(x17)
+SH   x18, 4(x17)
+LW   x19, 0(x17)
+LW   x20, 4(x17)
+LB   x21, 0(x17)
+LH   x22, 4(x17)
+SW   x18, -8(x17)
+LW   x23, -8(x17)
+# JALR to an odd address with a nonzero offset (bit 0 must be cleared)
+ADDI x27, x0, jalr2_target
+JALR x26, x27, 1
+ADDI x29, x0, 999
+jalr2_target:
+ADDI x29, x0, 222
 halt:
 JAL  x0, halt
 """
@@ -248,7 +318,10 @@ print(f"; program length = {max_addr} bytes, {len(machine)} instructions")
 print("; labels:", labels)
 
 # ---------------- emit hex byte file (little-endian, one byte per line) ----------------
-MEM_SIZE = 256
+# Must match the instr_mem MEM_SIZE override (defparam) in tb/rv32i_top_tb.sv -
+# the program no longer fits in instr_mem's default 256 bytes.
+MEM_SIZE = 512
+assert max_addr <= MEM_SIZE, f"program ({max_addr} bytes) exceeds MEM_SIZE ({MEM_SIZE})"
 out_bytes = [0] * MEM_SIZE
 for a, w in machine.items():
     out_bytes[a]     = w & 0xFF

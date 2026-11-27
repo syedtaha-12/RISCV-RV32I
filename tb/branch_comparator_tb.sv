@@ -83,6 +83,7 @@ module branch_comparator_tb;
         // ---- BEQ (funct3 = 000): taken if rs1 == rs2 ----
         check("BEQ taken",     32'd5,        32'd5, 3'b000, 1'b1);
         check("BEQ not taken", 32'd5,        32'd6, 3'b000, 1'b0);
+        check("BEQ not taken (rs1 > rs2)", 32'd6, 32'd5, 3'b000, 1'b0); // catches a >= comparison
 
         // ---- BNE (funct3 = 001): taken if rs1 != rs2 ----
         check("BNE taken",     32'd5,        32'd6, 3'b001, 1'b1);
@@ -97,6 +98,8 @@ module branch_comparator_tb;
         check("BGE taken",     32'd2, 32'd1, 3'b101, 1'b1);
         check("BGE equal",     32'd2, 32'd2, 3'b101, 1'b1);
         check("BGE not taken", 32'd1, 32'd2, 3'b101, 1'b0);
+        check("BGE signed edge",           32'd1,        32'hFFFFFFFF, 3'b101, 1'b1); // 1 >= -1
+        check("BGE signed edge not taken", 32'hFFFFFFFF, 32'd1,        3'b101, 1'b0); // -1 < 1
 
         // ---- BLTU (funct3 = 110): taken if rs1 < rs2 (unsigned) ----
         check("BLTU taken",         32'd1,        32'd2, 3'b110, 1'b1);
