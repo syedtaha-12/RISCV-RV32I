@@ -36,11 +36,6 @@ module rv32i_top_tb;
         .reset (reset)
     );
 
-    // The test program (432 bytes) no longer fits in instr_mem's default
-    // 256 bytes; enlarge it for this testbench only. Must match MEM_SIZE in
-    // sim/gen_rv32i_top_program.py.
-    defparam dut.imem.MEM_SIZE = 512;
-
     // 10ns period clock
     initial clk = 0;
     always #5 clk = ~clk;

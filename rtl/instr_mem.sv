@@ -1,5 +1,5 @@
 module instr_mem #(
-    parameter MEM_SIZE = 256,
+    parameter MEM_SIZE = 512,
     parameter string INIT_FILE = "instr_mem_init.hex"
 ) (
     input  logic [31:0] addr,

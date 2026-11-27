@@ -318,8 +318,7 @@ print(f"; program length = {max_addr} bytes, {len(machine)} instructions")
 print("; labels:", labels)
 
 # ---------------- emit hex byte file (little-endian, one byte per line) ----------------
-# Must match the instr_mem MEM_SIZE override (defparam) in tb/rv32i_top_tb.sv -
-# the program no longer fits in instr_mem's default 256 bytes.
+# Must match the MEM_SIZE default in rtl/instr_mem.sv.
 MEM_SIZE = 512
 assert max_addr <= MEM_SIZE, f"program ({max_addr} bytes) exceeds MEM_SIZE ({MEM_SIZE})"
 out_bytes = [0] * MEM_SIZE
