@@ -254,7 +254,7 @@ module rv32i_top_tb;
         // ---------------- reset ----------------
         reset = 1'b1;
         @(posedge clk);
-        reset = 1'b0;
+        reset <= 1'b0;
 
         // ---------------- run the program, one instruction per edge ----------------
         for (int i = 0; i < N_STEPS; i++) begin

@@ -32,7 +32,7 @@ module data_mem_tb;
         
         @(posedge clk);             // wait for one clock edge so the write happens
         
-        we = 0;
+        we <= 0;
         
         #1;                         // small delay after the edge so read_data settles
         
