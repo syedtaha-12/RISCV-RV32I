@@ -17,6 +17,10 @@ module data_mem_tb;
         .read_data(read_data)
     );
 
+    // Every "@(posedge clk); #1;" below waits until just after the edge before
+    // changing any input, so the memory has already sampled the old values and
+    // there is no race between the testbench and the DUT's write.
+
     // Clock generator: toggle clk every 5 time units -> 10-unit period
     always #5 clk = ~clk;
 
@@ -30,7 +34,7 @@ module data_mem_tb;
         write_data = 32'hDEADBEEF;
         we         = 1;
         
-        @(posedge clk);             // wait for one clock edge so the write happens
+        @(posedge clk); #1;             // wait for one clock edge so the write happens
         
         we <= 0;
         
@@ -47,7 +51,7 @@ module data_mem_tb;
         write_data = 32'h0000ABCD;  // only lowest 16 bits matter
         we         = 1;
         
-        @(posedge clk);
+        @(posedge clk); #1;
         
         we = 0;
         
@@ -64,7 +68,7 @@ module data_mem_tb;
         write_data = 32'h000000EF;  // only lowest 8 bits matter
         we         = 1;
         
-        @(posedge clk);
+        @(posedge clk); #1;
         
         we = 0;
         #1;
@@ -79,7 +83,7 @@ module data_mem_tb;
         size       = 2'b10;
         write_data = 32'hCAFEF00D;
         we         = 1;
-        @(posedge clk);
+        @(posedge clk); #1;
         we = 0;
         #1;
         // (address 30 now definitely holds CAFEF00D)
@@ -87,7 +91,7 @@ module data_mem_tb;
         
         write_data = 32'hFFFFFFFF;
         we         = 0;
-        @(posedge clk);
+        @(posedge clk); #1;
         #1;
 
         if (read_data === 32'hCAFEF00D)
@@ -102,10 +106,10 @@ module data_mem_tb;
         size       = 2'b10;
         write_data = 32'h11223344;
         we         = 1;
-        @(posedge clk);
+        @(posedge clk); #1;
         size       = 2'b00;         // byte store
         write_data = 32'hAABBCCDD;  // only DD should be written
-        @(posedge clk);
+        @(posedge clk); #1;
         we   = 0;
         size = 2'b10;               // read back the full word
         #1;
@@ -120,10 +124,10 @@ module data_mem_tb;
         size       = 2'b10;
         write_data = 32'h11223344;
         we         = 1;
-        @(posedge clk);
+        @(posedge clk); #1;
         size       = 2'b01;         // halfword store
         write_data = 32'hAABBCCDD;  // only CCDD should be written
-        @(posedge clk);
+        @(posedge clk); #1;
         we   = 0;
         size = 2'b10;
         #1;

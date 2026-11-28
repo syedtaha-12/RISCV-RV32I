@@ -7,6 +7,9 @@ module pc_tb;
     logic [31:0] pc_in;
     logic [31:0] pc_out;
 
+    int tests  = 0;
+    int errors = 0;
+
     pc dut (
         .reset  (reset),
         .clk    (clk),
@@ -37,11 +40,14 @@ module pc_tb;
 
         #1;
 
-        if (pc_out !== 32'd0)
+        tests++;
+        if (pc_out !== 32'd0) begin
+            errors++;
             $error(
                 "Reset failed: expected 0, got %0d",
                 pc_out
             );
+        end
 
         reset = 1'b0;
 
@@ -51,11 +57,14 @@ module pc_tb;
         @(posedge clk);
         #1;
 
-        if (pc_out !== 32'd4)
+        tests++;
+        if (pc_out !== 32'd4) begin
+            errors++;
             $error(
                 "PC load failed: expected 4, got %0d",
                 pc_out
             );
+        end
 
         // Test loading 8
         pc_in = 32'd8;
@@ -63,11 +72,14 @@ module pc_tb;
         @(posedge clk);
         #1;
 
-        if (pc_out !== 32'd8)
+        tests++;
+        if (pc_out !== 32'd8) begin
+            errors++;
             $error(
                 "PC load failed: expected 8, got %0d",
                 pc_out
             );
+        end
 
         // Test loading another value
         pc_in = 32'h12345678;
@@ -75,24 +87,35 @@ module pc_tb;
         @(posedge clk);
         #1;
 
-        if (pc_out !== 32'h12345678)
+        tests++;
+        if (pc_out !== 32'h12345678) begin
+            errors++;
             $error(
                 "PC load failed: expected 12345678, got %h",
                 pc_out
             );
+        end
 
         // Test reset again
         reset = 1'b1;
 
         #1;
 
-        if (pc_out !== 32'd0)
+        tests++;
+        if (pc_out !== 32'd0) begin
+            errors++;
             $error(
                 "Second reset failed: expected 0, got %0d",
                 pc_out
             );
+        end
 
-        $display("All PC tests completed.");
+        $display("----------------------------------------");
+        if (errors == 0)
+            $display("PC: ALL %0d TESTS PASSED", tests);
+        else
+            $display("PC: %0d OF %0d TESTS FAILED", errors, tests);
+        $display("----------------------------------------");
         $stop;
 
     end

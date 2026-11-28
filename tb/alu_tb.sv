@@ -7,6 +7,9 @@ module alu_tb;
     logic [3:0]  alu_op;
     logic [31:0] alu_out;
 
+    int tests  = 0;
+    int errors = 0;
+
     localparam logic [3:0] ALU_ADD  = 4'b0000;
     localparam logic [3:0] ALU_SUB  = 4'b0001;
     localparam logic [3:0] ALU_AND  = 4'b0010;
@@ -34,8 +37,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd16)
+        tests++;
+        if (alu_out !== 32'd16) begin
+            errors++;
             $error("ADD failed: expected 16, got %0d", alu_out);
+        end
 
         // SUB: 50 - 20 = 30
         a      = 32'd50;
@@ -44,8 +50,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd30)
+        tests++;
+        if (alu_out !== 32'd30) begin
+            errors++;
             $error("SUB failed: expected 30, got %0d", alu_out);
+        end
 
         // AND: 50 & 20 = 16
         a      = 32'd50;
@@ -54,8 +63,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd16)
+        tests++;
+        if (alu_out !== 32'd16) begin
+            errors++;
             $error("AND failed: expected 16, got %0d", alu_out);
+        end
 
         // OR: 6 | 0 = 6
         a      = 32'd6;
@@ -64,8 +76,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd6)
+        tests++;
+        if (alu_out !== 32'd6) begin
+            errors++;
             $error("OR failed: expected 6, got %0d", alu_out);
+        end
 
         // SLL: 24 << 2 = 96
         a      = 32'd24;
@@ -74,8 +89,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd96)
+        tests++;
+        if (alu_out !== 32'd96) begin
+            errors++;
             $error("SLL failed: expected 96, got %0d", alu_out);
+        end
 
         // SRL: 24 >> 2 = 6
         a      = 32'd24;
@@ -84,8 +102,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd6)
+        tests++;
+        if (alu_out !== 32'd6) begin
+            errors++;
             $error("SRL failed: expected 6, got %0d", alu_out);
+        end
 
         // SRA: -16 >>> 2 = -4
         a      = -32'sd16;
@@ -94,11 +115,14 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== -32'sd4)
+        tests++;
+        if (alu_out !== -32'sd4) begin
+            errors++;
             $error(
                 "SRA failed: expected -4, got %0d",
                 $signed(alu_out)
             );
+        end
 
         // SLT signed: -5 < 2 is true
         a      = -32'sd5;
@@ -107,8 +131,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd1)
+        tests++;
+        if (alu_out !== 32'd1) begin
+            errors++;
             $error("SLT failed: expected 1, got %0d", alu_out);
+        end
 
         // SLTU unsigned:
         // 0xFFFFFFFF = 4,294,967,295 unsigned
@@ -119,8 +146,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd0)
+        tests++;
+        if (alu_out !== 32'd0) begin
+            errors++;
             $error("SLTU failed: expected 0, got %0d", alu_out);
+        end
 
         // XOR: bits set in both inputs must clear, so XOR and OR differ
         // 0xF0F0F0F0 ^ 0xFF00FF00 = 0x0FF00FF0 (OR would give 0xFFF0FFF0)
@@ -130,8 +160,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'h0FF00FF0)
+        tests++;
+        if (alu_out !== 32'h0FF00FF0) begin
+            errors++;
             $error("XOR failed: expected 0FF00FF0, got %h", alu_out);
+        end
 
         // SRL on a negative value must fill with zeros, not the sign bit
         // 0xFFFFFFF0 >> 4 = 0x0FFFFFFF (SRA would give 0xFFFFFFFF)
@@ -141,8 +174,11 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'h0FFFFFFF)
+        tests++;
+        if (alu_out !== 32'h0FFFFFFF) begin
+            errors++;
             $error("SRL (negative input) failed: expected 0FFFFFFF, got %h", alu_out);
+        end
 
         // SLL uses only the low 5 bits of the shift amount
         // 1 << 33 -> shift by 33 & 31 = 1 -> 2 (an unmasked shift would give 0)
@@ -152,10 +188,18 @@ module alu_tb;
 
         #2;
 
-        if (alu_out !== 32'd2)
+        tests++;
+        if (alu_out !== 32'd2) begin
+            errors++;
             $error("SLL (shift amount >= 32) failed: expected 2, got %0d", alu_out);
+        end
 
-        $display("All ALU tests completed. Check transcript for errors.");
+        $display("----------------------------------------");
+        if (errors == 0)
+            $display("ALU: ALL %0d TESTS PASSED", tests);
+        else
+            $display("ALU: %0d OF %0d TESTS FAILED", errors, tests);
+        $display("----------------------------------------");
         $stop;
 
     end
